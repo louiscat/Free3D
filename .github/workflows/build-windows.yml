@@ -14,18 +14,17 @@ jobs:
       - uses: conda-incubator/setup-miniconda@v3
         with:
           auto-update-conda: true
-          use-mamba: true
-          mamba-version: '*'
+          conda-solver: libmamba
 
       - name: 安装 OpenCascade
         shell: pwsh
         run: |
-          mamba install -c conda-forge occt -y
+          conda install -c conda-forge occt -y
 
       - name: 安装 nlohmann_json 等
         shell: pwsh
         run: |
-          mamba install -c conda-forge nlohmann_json cmake libcurl -y
+          conda install -c conda-forge nlohmann_json cmake libcurl -y
 
       - name: 编译 free3d
         shell: pwsh
