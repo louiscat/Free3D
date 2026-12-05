@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;">
+  <title>Free3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="toolbar">
+    <span class="brand">Free3D</span>
+    <button id="btnSelect">选择图纸</button>
+    <button id="btnDir">保存路径</button>
+    <button id="btnRun">识别并生成</button>
+    <span id="status" class="status"></span>
+    <input id="partNote" type="text" placeholder="当前零件注意细节">
+    <button id="btnSettings" class="gear" title="设置">⚙</button>
+  </header>
+
+  <main id="views">
+    <section class="panel" id="panel2d">
+      <div class="panel-title">DXF 二维检查图</div>
+      <canvas id="dxfcanvas"></canvas>
+    </section>
+    <section class="panel" id="panel3d">
+      <div class="panel-title">3D 模型（STEP）</div>
+      <canvas id="glcanvas"></canvas>
+    </section>
+  </main>
+
+  <footer id="log"></footer>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>设置</h3>
+      <label for="settingsApiKey">API Key</label>
+      <input id="settingsApiKey" type="password" placeholder="API Key">
+      <label for="settingsPrompt">识别 Prompt（留空用默认）</label>
+      <textarea id="settingsPrompt" rows="12" placeholder="留空使用内置 prompt"></textarea>
+      <label>器件识别要点（识别时注入 prompt，可编辑）</label>
+      <div id="deviceTipsList"></div>
+      <button id="btnAddTip">+ 添加器件</button>
+      <div class="modal-actions">
+        <button id="btnSettingsReset">恢复默认</button>
+        <button id="btnSettingsSave">保存</button>
+        <button id="btnSettingsClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../node_modules/three/build/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

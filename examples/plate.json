@@ -1,0 +1,11 @@
+{
+  "shape": "rect",
+  "width": 100.0,
+  "height": 50.0,
+  "diameter": 0.0,
+  "thickness": 5.0,
+  "holes": [
+    { "x": 25.0, "y": 25.0, "diameter": 10.0 },
+    { "x": 75.0, "y": 25.0, "diameter": 10.0 }
+  ]
+}

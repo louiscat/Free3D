@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+
+# 编译产物
+build/
+
+# 打包产物
+dist/
+mac-resources/
+
+# 系统文件
+.DS_Store
+
+# 临时/生成的模型文件（examples/ 里的示例保留）
+*.step
+*.stp
+*.obj
+*.dmg
+*.dxf
+
+# 前端临时产物
+*.input.png
+*.small*.png
+*.pdfpage*.png
+*.prompt.txt

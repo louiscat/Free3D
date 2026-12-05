@@ -1,0 +1,46 @@
+{
+  "name": "free3d-app",
+  "version": "0.1.0",
+  "description": "Free3D 前端界面：渲染 DXF 和 STEP",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.free3d.app",
+    "productName": "Free3D",
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": [
+        "dmg",
+        "dir"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "extraResources": [
+      {
+        "from": "mac-resources",
+        "to": "free3d"
+      },
+      {
+        "from": "win-resources",
+        "to": "free3d"
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-update-conda: true
+
+      - name: 安装 OpenCascade 等依赖
+        shell: pwsh
+        run: |
+          conda install -c conda-forge opencascade nlohmann_json cmake libcurl -y
+
+      - name: 编译 free3d
+        shell: pwsh
+        run: |
+          $env:CMAKE_PREFIX_PATH = "$env:CONDA_PREFIX\Library"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装前端依赖
+        run: |
+          cd app
+          npm install
+
+      - name: 准备后端资源（free3d.exe + OCCT dll）
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path app\win-resources
+          Copy-Item build\Release\free3d.exe app\win-resources\
+          Copy-Item "$env:CONDA_PREFIX\Library\bin\TK*.dll" app\win-resources\
+
+      - name: 打包 Windows
+        run: |
+          cd app
+          npx electron-builder --win
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: free3d-windows
+          path: |
+            app/dist/*.exe
+            app/dist/*.msi
