@@ -20,7 +20,7 @@ jobs:
       - name: 安装 OpenCascade
         shell: pwsh
         run: |
-          mamba install -c conda-forge opencascade -y
+          mamba install -c conda-forge occt -y
 
       - name: 安装 nlohmann_json 等
         shell: pwsh
