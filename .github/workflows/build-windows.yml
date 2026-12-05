@@ -17,10 +17,15 @@ jobs:
           use-mamba: true
           mamba-version: '*'
 
-      - name: 安装 OpenCascade 等依赖
+      - name: 安装 OpenCascade
         shell: pwsh
         run: |
-          mamba install -c conda-forge opencascade nlohmann_json cmake libcurl -y
+          mamba install -c conda-forge opencascade -y
+
+      - name: 安装 nlohmann_json 等
+        shell: pwsh
+        run: |
+          mamba install -c conda-forge nlohmann_json cmake libcurl -y
 
       - name: 编译 free3d
         shell: pwsh
