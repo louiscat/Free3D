@@ -14,6 +14,7 @@ jobs:
       - uses: conda-incubator/setup-miniconda@v3
         with:
           auto-update-conda: true
+          conda-solver: libmamba
 
       - name: 安装 OpenCascade 等依赖
         shell: pwsh
