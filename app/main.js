@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 const BIN_NAME = process.platform === 'win32' ? 'free3d.exe' : 'free3d';
 const FREED3_BIN = app.isPackaged
@@ -52,15 +53,20 @@ ipcMain.handle('select-dir', async () => {
   return r.canceled ? null : r.filePaths[0];
 });
 
+ipcMain.handle('get-tmp-dir', () => path.join(os.tmpdir(), 'free3d-ui'));
+ipcMain.handle('get-downloads-dir', () => app.getPath('downloads'));
+
 ipcMain.handle('read-file', (e, p) => fs.readFileSync(p, 'utf8'));
 ipcMain.handle('read-file-binary', (e, p) => fs.readFileSync(p).toString('base64'));
 ipcMain.handle('write-data-url', (e, filePath, dataUrl) => {
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const base64 = dataUrl.split(',')[1];
   fs.writeFileSync(filePath, Buffer.from(base64, 'base64'));
   return true;
 });
 
-ipcMain.handle('vision', async (e, image, out, key, prompt) => {
+ipcMain.handle('vision', async (e, image, out, key, prompt, model, baseUrl) => {
   const apiKey = key || process.env.DEEPSEEK_API_KEY || '';
   if (!apiKey) {
     throw new Error('请填写 API Key，或设置环境变量 DEEPSEEK_API_KEY');
@@ -70,6 +76,8 @@ ipcMain.handle('vision', async (e, image, out, key, prompt) => {
 
   // image 已是前端处理好的 PNG（PDF 渲染 / 图片缩小都在前端做了，跨平台）
   const args = ['vision', '--part', 'part', '--image', image, '--out', out, '--key', apiKey];
+  if (model) args.push('--model', model);
+  if (baseUrl) args.push('--base-url', baseUrl);
   if (prompt && prompt.trim()) {
     const promptFile = out + '.prompt.txt';
     fs.writeFileSync(promptFile, prompt);
@@ -85,10 +93,12 @@ ipcMain.handle('step', (e, params, out) => runFree3d(['step', '--params', params
 ipcMain.handle('dxf-out', (e, params, out) =>
   runFree3d(['dxf-out', '--params', params, '--out', out]));
 
-ipcMain.handle('dxf2part', (e, dxf, out, key) => {
+ipcMain.handle('dxf2part', (e, dxf, out, key, model, baseUrl) => {
   const apiKey = key || process.env.DEEPSEEK_API_KEY || '';
   const args = ['dxf2part', '--dxf', dxf, '--out', out];
   if (apiKey) args.push('--key', apiKey);
+  if (model) args.push('--model', model);
+  if (baseUrl) args.push('--base-url', baseUrl);
   return runFree3d(args);
 });
 

@@ -2,8 +2,13 @@ const $ = (id) => document.getElementById(id);
 const logEl = $('log');
 function log(msg) { console.log(msg); logEl.textContent += msg + '\n'; logEl.scrollTop = logEl.scrollHeight; }
 
-let workDir = '/Users/louis/Downloads';
+let workDir = '';
 let currentFile = null;
+// 启动时获取系统下载目录（跨平台）
+(async () => {
+  try { workDir = await window.api.getDownloadsDir(); }
+  catch { workDir = ''; }
+})();
 
 // ---------- 3D 渲染（Three.js + OBJLoader） ----------
 const glCanvas = $('glcanvas');
@@ -340,6 +345,8 @@ async function buildFinalPrompt() {
 
 $('btnSettings').onclick = async () => {
   $('settingsApiKey').value = settings.apiKey || '';
+  $('settingsModel').value = settings.model || '';
+  $('settingsBaseUrl').value = settings.baseUrl || '';
   if (settings.prompt) {
     $('settingsPrompt').value = settings.prompt;
   } else {
@@ -352,6 +359,8 @@ $('btnSettings').onclick = async () => {
 $('btnSettingsClose').onclick = () => $('settingsModal').classList.add('hidden');
 $('btnSettingsSave').onclick = async () => {
   settings.apiKey = $('settingsApiKey').value.trim();
+  settings.model = $('settingsModel').value.trim();
+  settings.baseUrl = $('settingsBaseUrl').value.trim();
   const p = $('settingsPrompt').value;
   let def = '';
   try { def = await window.api.getDefaultPrompt(); } catch {}
@@ -363,6 +372,8 @@ $('btnSettingsSave').onclick = async () => {
 };
 $('btnSettingsReset').onclick = async () => {
   $('settingsApiKey').value = '';
+  $('settingsModel').value = '';
+  $('settingsBaseUrl').value = '';
   try { $('settingsPrompt').value = await window.api.getDefaultPrompt(); }
   catch { $('settingsPrompt').value = ''; }
   settings.deviceTips = DEFAULT_DEVICE_TIPS.map((t) => ({ ...t }));
@@ -421,8 +432,10 @@ async function processInputToPng(filePath, base) {
 
 $('btnRun').onclick = async () => {
   if (!currentFile) { log('请先选择图纸'); return; }
+  if (!workDir) { log('请先选择保存路径'); return; }
   const stamp = Date.now();
-  const tmpBase = '/tmp/free3d-ui/' + stamp;
+  const tmpDir = await window.api.getTmpDir();
+  const tmpBase = tmpDir + '/' + stamp;
   const paramsJson = tmpBase + '.json';  // 中间产物（临时）
   const outBase = workDir + '/' + stamp;
   const dxfFile = outBase + '.dxf';      // 用户产物
@@ -435,13 +448,13 @@ $('btnRun').onclick = async () => {
     const fext = currentFile.toLowerCase();
     if (fext.endsWith('.dxf') || fext.endsWith('.dwg')) {
       // 三视图 DXF/DWG：提取几何实体（精确坐标）→ AI 文本识别，AI 剔除干扰元素
-      await window.api.dxf2part(currentFile, paramsJson, settings.apiKey || '');
+      await window.api.dxf2part(currentFile, paramsJson, settings.apiKey || '', settings.model || '', settings.baseUrl || '');
       log('✓ DXF/DWG 几何识别 → ' + paramsJson);
     } else {
       // 图片/PDF：前端处理成 PNG（pdf.js 渲染 PDF + canvas 缩小），跨平台
       const pngPath = await processInputToPng(currentFile, tmpBase);
       const finalPrompt = await buildFinalPrompt();
-      await window.api.vision(pngPath, paramsJson, settings.apiKey || '', finalPrompt);
+      await window.api.vision(pngPath, paramsJson, settings.apiKey || '', finalPrompt, settings.model || '', settings.baseUrl || '');
       log('✓ 识别完成 → ' + paramsJson);
     }
     // ② dxf-out 检查图
