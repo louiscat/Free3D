@@ -9,8 +9,6 @@ const FREED3_BIN = app.isPackaged
   ? path.join(process.resourcesPath, 'free3d', BIN_NAME)
   : path.join(__dirname, '..', 'build', process.platform === 'win32' ? 'Release' : '', BIN_NAME);
 
-// 打包后 PATH 没有 /opt/homebrew/bin，PDF 转换用系统自带 sips（只转第一页）
-
 function createWindow() {
   const win = new BrowserWindow({
     width: 1500,
