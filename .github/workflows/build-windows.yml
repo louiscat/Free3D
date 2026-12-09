@@ -42,12 +42,12 @@ jobs:
           cd app
           npm install
 
-      - name: 准备后端资源（free3d.exe + OCCT dll）
+      - name: 准备后端资源（free3d.exe + OCCT 及依赖 dll）
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path app\win-resources
           Copy-Item build\Release\free3d.exe app\win-resources\
-          Copy-Item "$env:CONDA_PREFIX\Library\bin\TK*.dll" app\win-resources\
+          Copy-Item "$env:CONDA_PREFIX\Library\bin\*.dll" app\win-resources\
 
       - name: 打包 Windows
         run: |
